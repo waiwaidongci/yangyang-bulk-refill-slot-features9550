@@ -56,3 +56,72 @@ Content-Type: application/json
   ],
   "aliases": {}
 }
+
+###
+
+POST {{base}}/v1/actions/register-tank
+Content-Type: application/json
+
+{
+  "tank": "tank-north",
+  "slot": "slot-north",
+  "total_ml": 1000,
+  "product": 1,
+  "time": 100
+}
+
+###
+
+POST {{base}}/v1/actions/place-waiting-order
+Content-Type: application/json
+
+{
+  "order": "o1",
+  "product": 1,
+  "quantity_ml": 700,
+  "preferences": ["slot-north", "slot-west"],
+  "time": 200
+}
+
+###
+
+POST {{base}}/v1/actions/plan-tank-bookings
+Content-Type: application/json
+
+{
+  "product": 1
+}
+
+###
+
+POST {{base}}/v1/actions/confirm-booking
+Content-Type: application/json
+Idempotency-Key: confirm-o1
+
+{
+  "order": "o1",
+  "slot": "slot-north",
+  "quantity_ml": 700,
+  "time": 300
+}
+
+###
+
+POST {{base}}/v1/actions/stocktake-tank
+Content-Type: application/json
+
+{
+  "event": "count-north-1",
+  "tank": "tank-north",
+  "total_ml": 500,
+  "time": 400
+}
+
+###
+
+POST {{base}}/v1/actions/inspect-tank
+Content-Type: application/json
+
+{
+  "tank": "tank-north"
+}

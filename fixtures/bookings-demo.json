@@ -1,0 +1,201 @@
+[
+  {
+    "action": "register-tank",
+    "data": {
+      "tank": "tank-north",
+      "slot": "slot-north",
+      "total_ml": 1000,
+      "product": 1,
+      "time": 100,
+      "note": "north bulk tank"
+    },
+    "expect": {
+      "inserted": true,
+      "stopped": false,
+      "reserved_ml": 0
+    }
+  },
+  {
+    "action": "register-tank",
+    "data": {
+      "tank": "tank-west",
+      "slot": "slot-west",
+      "total_ml": 600,
+      "product": 1,
+      "time": 100,
+      "note": "west bulk tank"
+    },
+    "expect": {
+      "inserted": true,
+      "available_ml": 600
+    }
+  },
+  {
+    "action": "place-waiting-order",
+    "data": {
+      "order": "o1",
+      "product": 1,
+      "quantity_ml": 700,
+      "preferences": ["slot-north", "slot-west"],
+      "time": 200
+    },
+    "expect": {
+      "inserted": true,
+      "position": 1
+    }
+  },
+  {
+    "action": "place-waiting-order",
+    "data": {
+      "order": "o2",
+      "product": 1,
+      "quantity_ml": 600,
+      "preferences": ["slot-north"],
+      "time": 201
+    },
+    "expect": {
+      "inserted": true,
+      "position": 2
+    }
+  },
+  {
+    "action": "place-waiting-order",
+    "data": {
+      "order": "o3",
+      "product": 1,
+      "quantity_ml": 400,
+      "preferences": ["slot-west", "slot-north"],
+      "time": 202
+    },
+    "expect": {
+      "inserted": true,
+      "position": 3
+    }
+  },
+  {
+    "action": "plan-tank-bookings",
+    "data": {
+      "product": 1
+    },
+    "expect": {
+      "waiting": 3,
+      "seated": 2,
+      "unseated": 1
+    }
+  },
+  {
+    "action": "confirm-booking",
+    "data": {
+      "order": "o1",
+      "slot": "slot-north",
+      "quantity_ml": 700,
+      "time": 300
+    },
+    "expect": {
+      "inserted": true,
+      "reserved_ml": 700,
+      "stopped": false
+    }
+  },
+  {
+    "action": "confirm-booking",
+    "data": {
+      "order": "o1",
+      "slot": "slot-north",
+      "quantity_ml": 700,
+      "time": 300
+    },
+    "expect": {
+      "inserted": false,
+      "reserved_ml": 700
+    }
+  },
+  {
+    "action": "confirm-booking",
+    "data": {
+      "order": "o3",
+      "slot": "slot-west",
+      "quantity_ml": 400,
+      "time": 301
+    },
+    "expect": {
+      "inserted": true,
+      "reserved_ml": 400
+    }
+  },
+  {
+    "action": "stocktake-tank",
+    "data": {
+      "event": "count-north-1",
+      "tank": "tank-north",
+      "total_ml": 500,
+      "time": 400
+    },
+    "expect": {
+      "inserted": true,
+      "stopped": true,
+      "shortage_ml": 200,
+      "reserved_ml": 700
+    }
+  },
+  {
+    "action": "inspect-tank",
+    "data": {
+      "tank": "tank-north"
+    },
+    "expect": {
+      "total_ml": 500,
+      "reserved_ml": 700,
+      "available_ml": -200,
+      "shortage_ml": 200,
+      "stopped": true
+    }
+  },
+  {
+    "action": "list-tank-bookings",
+    "data": {
+      "tank": "tank-north"
+    },
+    "expect": {
+      "stopped": true,
+      "shortage_ml": 200
+    }
+  },
+  {
+    "action": "plan-tank-bookings",
+    "data": {
+      "product": 1
+    },
+    "expect": {
+      "waiting": 1,
+      "seated": 0,
+      "unseated": 1,
+      "stopped_slots": ["slot-north"]
+    }
+  },
+  {
+    "action": "confirm-booking",
+    "data": {
+      "order": "o2",
+      "slot": "slot-north",
+      "quantity_ml": 600,
+      "time": 500
+    },
+    "error": 409
+  },
+  {
+    "action": "stocktake-tank",
+    "data": {
+      "event": "count-north-2",
+      "tank": "tank-north",
+      "total_ml": 1200,
+      "time": 600
+    },
+    "expect": {
+      "inserted": true,
+      "stopped": false,
+      "shortage_ml": 0,
+      "available_ml": 500
+    }
+  }
+]

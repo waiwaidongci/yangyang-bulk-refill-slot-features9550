@@ -23,6 +23,22 @@ class OperatorScenario(unittest.TestCase):
         self.assertTrue(app.recent_actions())
         self.assertTrue(all(step.action in ACTIONS for step in steps))
 
+    def test_booking_demo_reconciles_writes_and_stocktakes(self):
+        from service.domain.workflow import REPLAY_ACTIONS
+
+        app = Application(self.path, configure, ACTIONS, REPLAY_ACTIONS)
+        steps = load_steps("fixtures/bookings-demo.json")
+        results = play(app, steps)
+        self.assertEqual(results["passed"], len(steps))
+        actions = {step.action for step in steps}
+        self.assertTrue(actions.issubset(ACTIONS))
+        # The same confirmation replayed inside the scenario deducts only once.
+        inspect, _ = app.dispatch("inspect-tank", {"tank": "tank-north"})
+        self.assertEqual(inspect["reserved_ml"], 700)
+        # Replenishment reopens the tank while the original reservation is retained.
+        self.assertFalse(inspect["stopped"])
+        self.assertEqual(inspect["total_ml"], 1200)
+
     def test_cli_returns_json_even_for_action_errors(self):
         first_step = load_steps("fixtures/demo.json")[0]
         completed = subprocess.run(
